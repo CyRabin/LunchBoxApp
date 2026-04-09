@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "SchoolPay Parent App",
-    "slug": "school-pay",
+    "name": "LunchBox",
+    "slug": "lunchbox",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "school-pay",
+    "scheme": "lunchbox",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {

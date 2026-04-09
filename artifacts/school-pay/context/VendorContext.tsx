@@ -37,7 +37,7 @@ export function VendorProvider({ children }: { children: React.ReactNode }) {
   const [blockedVendors, setBlockedVendors] = useState<BlockedVendor[]>([]);
 
   useEffect(() => {
-    AsyncStorage.getItem("@schoolpay:blocked_vendors").then(stored => {
+    AsyncStorage.getItem("@lunchbox:blocked_vendors").then(stored => {
       if (stored) setBlockedVendors(JSON.parse(stored));
     });
   }, []);
@@ -45,13 +45,13 @@ export function VendorProvider({ children }: { children: React.ReactNode }) {
   function blockVendor(cardId: string, vendorId: string) {
     const updated = [...blockedVendors, { cardId, vendorId }];
     setBlockedVendors(updated);
-    AsyncStorage.setItem("@schoolpay:blocked_vendors", JSON.stringify(updated));
+    AsyncStorage.setItem("@lunchbox:blocked_vendors", JSON.stringify(updated));
   }
 
   function unblockVendor(cardId: string, vendorId: string) {
     const updated = blockedVendors.filter(b => !(b.cardId === cardId && b.vendorId === vendorId));
     setBlockedVendors(updated);
-    AsyncStorage.setItem("@schoolpay:blocked_vendors", JSON.stringify(updated));
+    AsyncStorage.setItem("@lunchbox:blocked_vendors", JSON.stringify(updated));
   }
 
   function isVendorBlocked(cardId: string, vendorId: string) {

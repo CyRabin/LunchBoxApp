@@ -149,19 +149,19 @@ export function TransactionProvider({ children }: { children: React.ReactNode })
   }, []);
 
   async function loadData() {
-    const stored = await AsyncStorage.getItem("@schoolpay:transactions");
-    const storedNotifs = await AsyncStorage.getItem("@schoolpay:notifications");
+    const stored = await AsyncStorage.getItem("@lunchbox:transactions");
+    const storedNotifs = await AsyncStorage.getItem("@lunchbox:notifications");
     if (stored) {
       setTransactions(JSON.parse(stored));
     } else {
       setTransactions(MOCK_TRANSACTIONS);
-      await AsyncStorage.setItem("@schoolpay:transactions", JSON.stringify(MOCK_TRANSACTIONS));
+      await AsyncStorage.setItem("@lunchbox:transactions", JSON.stringify(MOCK_TRANSACTIONS));
     }
     if (storedNotifs) {
       setNotifications(JSON.parse(storedNotifs));
     } else {
       setNotifications(MOCK_NOTIFICATIONS);
-      await AsyncStorage.setItem("@schoolpay:notifications", JSON.stringify(MOCK_NOTIFICATIONS));
+      await AsyncStorage.setItem("@lunchbox:notifications", JSON.stringify(MOCK_NOTIFICATIONS));
     }
   }
 
@@ -190,14 +190,14 @@ export function TransactionProvider({ children }: { children: React.ReactNode })
     const newNotifs = [notif, ...notifications];
     setTransactions(newTxns);
     setNotifications(newNotifs);
-    AsyncStorage.setItem("@schoolpay:transactions", JSON.stringify(newTxns));
-    AsyncStorage.setItem("@schoolpay:notifications", JSON.stringify(newNotifs));
+    AsyncStorage.setItem("@lunchbox:transactions", JSON.stringify(newTxns));
+    AsyncStorage.setItem("@lunchbox:notifications", JSON.stringify(newNotifs));
   }
 
   function markAllRead() {
     const updated = notifications.map(n => ({ ...n, read: true }));
     setNotifications(updated);
-    AsyncStorage.setItem("@schoolpay:notifications", JSON.stringify(updated));
+    AsyncStorage.setItem("@lunchbox:notifications", JSON.stringify(updated));
   }
 
   function getCardTransactions(cardId: string) {

@@ -67,7 +67,7 @@ export default function LoginScreen() {
           <View style={[styles.logoCircle, { backgroundColor: colors.primary }]}>
             <Feather name="wifi" size={36} color="#fff" />
           </View>
-          <Text style={[styles.appName, { color: colors.foreground }]}>SchoolPay</Text>
+          <Text style={[styles.appName, { color: colors.foreground }]}>LunchBox</Text>
           <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
             Smart cafeteria payments for parents
           </Text>

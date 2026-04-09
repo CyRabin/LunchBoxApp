@@ -74,15 +74,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function loadStoredAuth() {
     try {
-      const storedUser = await AsyncStorage.getItem("@schoolpay:user");
-      const storedCards = await AsyncStorage.getItem("@schoolpay:cards");
+      const storedUser = await AsyncStorage.getItem("@lunchbox:user");
+      const storedCards = await AsyncStorage.getItem("@lunchbox:cards");
       if (storedUser) {
         setUser(JSON.parse(storedUser));
         if (storedCards) {
           setLinkedCards(JSON.parse(storedCards));
         } else {
           setLinkedCards(MOCK_CARDS);
-          await AsyncStorage.setItem("@schoolpay:cards", JSON.stringify(MOCK_CARDS));
+          await AsyncStorage.setItem("@lunchbox:cards", JSON.stringify(MOCK_CARDS));
         }
       }
     } finally {
@@ -98,37 +98,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const { password: _pw, ...userData } = found;
     setUser(userData);
-    await AsyncStorage.setItem("@schoolpay:user", JSON.stringify(userData));
+    await AsyncStorage.setItem("@lunchbox:user", JSON.stringify(userData));
 
-    const stored = await AsyncStorage.getItem("@schoolpay:cards");
+    const stored = await AsyncStorage.getItem("@lunchbox:cards");
     if (stored) {
       setLinkedCards(JSON.parse(stored));
     } else {
       setLinkedCards(MOCK_CARDS);
-      await AsyncStorage.setItem("@schoolpay:cards", JSON.stringify(MOCK_CARDS));
+      await AsyncStorage.setItem("@lunchbox:cards", JSON.stringify(MOCK_CARDS));
     }
   }
 
   async function logout() {
     setUser(null);
     setLinkedCards([]);
-    await AsyncStorage.multiRemove(["@schoolpay:user"]);
+    await AsyncStorage.multiRemove(["@lunchbox:user"]);
   }
 
   function addLinkedCard(card: LinkedCard) {
     const updated = [...linkedCards, card];
     setLinkedCards(updated);
-    AsyncStorage.setItem("@schoolpay:cards", JSON.stringify(updated));
+    AsyncStorage.setItem("@lunchbox:cards", JSON.stringify(updated));
   }
 
   function updateCard(cardId: string, updates: Partial<LinkedCard>) {
     const updated = linkedCards.map(c => c.id === cardId ? { ...c, ...updates } : c);
     setLinkedCards(updated);
-    AsyncStorage.setItem("@schoolpay:cards", JSON.stringify(updated));
+    AsyncStorage.setItem("@lunchbox:cards", JSON.stringify(updated));
   }
 
   async function refreshCards() {
-    const stored = await AsyncStorage.getItem("@schoolpay:cards");
+    const stored = await AsyncStorage.getItem("@lunchbox:cards");
     if (stored) setLinkedCards(JSON.parse(stored));
   }
 
