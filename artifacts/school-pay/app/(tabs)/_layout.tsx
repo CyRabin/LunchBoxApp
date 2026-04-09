@@ -25,10 +25,6 @@ function NativeTabLayout() {
         <Icon sf={{ default: "bell", selected: "bell.fill" }} />
         <Label>Alerts</Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="admin">
-        <Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} />
-        <Label>Admin</Label>
-      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -107,13 +103,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="admin"
         options={{
-          title: "Admin",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="gearshape" tintColor={color} size={24} />
-            ) : (
-              <Feather name="settings" size={22} color={color} />
-            ),
+          href: null,
         }}
       />
     </Tabs>
