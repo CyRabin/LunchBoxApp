@@ -6,4 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./createStudentRequest";
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./menuItem";
+export * from "./nfcTapRequest";
+export * from "./nfcTapResult";
+export * from "./studentCard";
+export * from "./vendor";
+export * from "./vendorStatus";

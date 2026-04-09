@@ -5,18 +5,29 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CreateStudentRequest,
+  ErrorResponse,
+  HealthStatus,
+  NfcTapRequest,
+  NfcTapResult,
+  StudentCard,
+  Vendor,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +110,412 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary List all vendors
+ */
+export const getListVendorsUrl = () => {
+  return `/api/vendors`;
+};
+
+export const listVendors = async (options?: RequestInit): Promise<Vendor[]> => {
+  return customFetch<Vendor[]>(getListVendorsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListVendorsQueryKey = () => {
+  return [`/api/vendors`] as const;
+};
+
+export const getListVendorsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listVendors>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listVendors>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListVendorsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listVendors>>> = ({
+    signal,
+  }) => listVendors({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listVendors>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListVendorsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listVendors>>
+>;
+export type ListVendorsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all vendors
+ */
+
+export function useListVendors<
+  TData = Awaited<ReturnType<typeof listVendors>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listVendors>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListVendorsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all registered student cards
+ */
+export const getListStudentsUrl = () => {
+  return `/api/students`;
+};
+
+export const listStudents = async (
+  options?: RequestInit,
+): Promise<StudentCard[]> => {
+  return customFetch<StudentCard[]>(getListStudentsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListStudentsQueryKey = () => {
+  return [`/api/students`] as const;
+};
+
+export const getListStudentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listStudents>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listStudents>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListStudentsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listStudents>>> = ({
+    signal,
+  }) => listStudents({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listStudents>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListStudentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listStudents>>
+>;
+export type ListStudentsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all registered student cards
+ */
+
+export function useListStudents<
+  TData = Awaited<ReturnType<typeof listStudents>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listStudents>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListStudentsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Register a new student NFC card
+ */
+export const getCreateStudentUrl = () => {
+  return `/api/students`;
+};
+
+export const createStudent = async (
+  createStudentRequest: CreateStudentRequest,
+  options?: RequestInit,
+): Promise<StudentCard> => {
+  return customFetch<StudentCard>(getCreateStudentUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createStudentRequest),
+  });
+};
+
+export const getCreateStudentMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createStudent>>,
+    TError,
+    { data: BodyType<CreateStudentRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createStudent>>,
+  TError,
+  { data: BodyType<CreateStudentRequest> },
+  TContext
+> => {
+  const mutationKey = ["createStudent"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createStudent>>,
+    { data: BodyType<CreateStudentRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createStudent(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateStudentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createStudent>>
+>;
+export type CreateStudentMutationBody = BodyType<CreateStudentRequest>;
+export type CreateStudentMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Register a new student NFC card
+ */
+export const useCreateStudent = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createStudent>>,
+    TError,
+    { data: BodyType<CreateStudentRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createStudent>>,
+  TError,
+  { data: BodyType<CreateStudentRequest> },
+  TContext
+> => {
+  return useMutation(getCreateStudentMutationOptions(options));
+};
+
+/**
+ * @summary Look up a student card by NFC token
+ */
+export const getGetStudentByNfcTokenUrl = (nfcToken: string) => {
+  return `/api/students/nfc/${nfcToken}`;
+};
+
+export const getStudentByNfcToken = async (
+  nfcToken: string,
+  options?: RequestInit,
+): Promise<StudentCard> => {
+  return customFetch<StudentCard>(getGetStudentByNfcTokenUrl(nfcToken), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStudentByNfcTokenQueryKey = (nfcToken: string) => {
+  return [`/api/students/nfc/${nfcToken}`] as const;
+};
+
+export const getGetStudentByNfcTokenQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStudentByNfcToken>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  nfcToken: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStudentByNfcToken>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStudentByNfcTokenQueryKey(nfcToken);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStudentByNfcToken>>
+  > = ({ signal }) =>
+    getStudentByNfcToken(nfcToken, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!nfcToken,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStudentByNfcToken>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStudentByNfcTokenQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStudentByNfcToken>>
+>;
+export type GetStudentByNfcTokenQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Look up a student card by NFC token
+ */
+
+export function useGetStudentByNfcToken<
+  TData = Awaited<ReturnType<typeof getStudentByNfcToken>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  nfcToken: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStudentByNfcToken>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStudentByNfcTokenQueryOptions(nfcToken, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Simulate/record an NFC card tap at a vendor reader
+ */
+export const getRecordNfcTapUrl = () => {
+  return `/api/nfc/tap`;
+};
+
+export const recordNfcTap = async (
+  nfcTapRequest: NfcTapRequest,
+  options?: RequestInit,
+): Promise<NfcTapResult> => {
+  return customFetch<NfcTapResult>(getRecordNfcTapUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(nfcTapRequest),
+  });
+};
+
+export const getRecordNfcTapMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recordNfcTap>>,
+    TError,
+    { data: BodyType<NfcTapRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof recordNfcTap>>,
+  TError,
+  { data: BodyType<NfcTapRequest> },
+  TContext
+> => {
+  const mutationKey = ["recordNfcTap"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof recordNfcTap>>,
+    { data: BodyType<NfcTapRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return recordNfcTap(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RecordNfcTapMutationResult = NonNullable<
+  Awaited<ReturnType<typeof recordNfcTap>>
+>;
+export type RecordNfcTapMutationBody = BodyType<NfcTapRequest>;
+export type RecordNfcTapMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Simulate/record an NFC card tap at a vendor reader
+ */
+export const useRecordNfcTap = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recordNfcTap>>,
+    TError,
+    { data: BodyType<NfcTapRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof recordNfcTap>>,
+  TError,
+  { data: BodyType<NfcTapRequest> },
+  TContext
+> => {
+  return useMutation(getRecordNfcTapMutationOptions(options));
+};

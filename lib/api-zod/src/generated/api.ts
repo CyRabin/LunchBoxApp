@@ -14,3 +14,106 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all vendors
+ */
+export const ListVendorsResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  location: zod.string(),
+  status: zod.enum(["online", "offline"]),
+  items: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      price: zod.number(),
+      category: zod.string(),
+      available: zod.boolean(),
+    }),
+  ),
+});
+export const ListVendorsResponse = zod.array(ListVendorsResponseItem);
+
+/**
+ * @summary List all registered student cards
+ */
+export const ListStudentsResponseItem = zod.object({
+  id: zod.string(),
+  studentName: zod.string(),
+  grade: zod.string(),
+  studentId: zod.string(),
+  nfcToken: zod.string(),
+  createdAt: zod.string(),
+});
+export const ListStudentsResponse = zod.array(ListStudentsResponseItem);
+
+/**
+ * @summary Register a new student NFC card
+ */
+export const CreateStudentBody = zod.object({
+  studentName: zod.string(),
+  grade: zod.string(),
+  studentId: zod.string(),
+  nfcToken: zod.string(),
+});
+
+/**
+ * @summary Look up a student card by NFC token
+ */
+export const GetStudentByNfcTokenParams = zod.object({
+  nfcToken: zod.coerce.string(),
+});
+
+export const GetStudentByNfcTokenResponse = zod.object({
+  id: zod.string(),
+  studentName: zod.string(),
+  grade: zod.string(),
+  studentId: zod.string(),
+  nfcToken: zod.string(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Simulate/record an NFC card tap at a vendor reader
+ */
+export const RecordNfcTapBody = zod.object({
+  nfcToken: zod.string(),
+  vendorId: zod.string(),
+});
+
+export const RecordNfcTapResponse = zod.object({
+  student: zod.object({
+    id: zod.string(),
+    studentName: zod.string(),
+    grade: zod.string(),
+    studentId: zod.string(),
+    nfcToken: zod.string(),
+    createdAt: zod.string(),
+  }),
+  vendor: zod.object({
+    id: zod.string(),
+    name: zod.string(),
+    location: zod.string(),
+    status: zod.enum(["online", "offline"]),
+    items: zod.array(
+      zod.object({
+        id: zod.string(),
+        name: zod.string(),
+        price: zod.number(),
+        category: zod.string(),
+        available: zod.boolean(),
+      }),
+    ),
+  }),
+  availableItems: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      price: zod.number(),
+      category: zod.string(),
+      available: zod.boolean(),
+    }),
+  ),
+  timestamp: zod.string(),
+});

@@ -11,6 +11,8 @@ import {
   View,
 } from "react-native";
 
+import { listStudents } from "@workspace/api-client-react";
+
 import { useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -19,8 +21,6 @@ type Props = {
   onClose: () => void;
   onSuccess: (studentId: string) => void;
 };
-
-const MOCK_STUDENT_IDS = ["STU-2024-003", "STU-2024-004", "STU-2024-005"];
 
 export function NFCScanModal({ visible, onClose, onSuccess }: Props) {
   const colors = useColors();
@@ -42,19 +42,36 @@ export function NFCScanModal({ visible, onClose, onSuccess }: Props) {
     );
     pulse.start();
 
-    const timer = setTimeout(() => {
+    const timer = setTimeout(async () => {
       pulse.stop();
-      const randomId = MOCK_STUDENT_IDS[Math.floor(Math.random() * MOCK_STUDENT_IDS.length)];
-      const alreadyLinked = linkedCards.find(c => c.studentId === randomId);
-      if (alreadyLinked) {
+
+      try {
+        const students = await listStudents();
+
+        if (!students || students.length === 0) {
+          setStatus("error");
+          setMessage("No student cards registered in the system. Generate one in the Admin Panel first.");
+          if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+          return;
+        }
+
+        const randomStudent = students[Math.floor(Math.random() * students.length)];
+        const alreadyLinked = linkedCards.find(c => c.studentId === randomStudent.studentId);
+
+        if (alreadyLinked) {
+          setStatus("error");
+          setMessage(`Card for ${randomStudent.studentName} is already linked to your account`);
+          if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        } else {
+          setStatus("success");
+          setMessage(`NFC card detected! ${randomStudent.studentName} (${randomStudent.grade}) confirmed.`);
+          if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          setTimeout(() => onSuccess(randomStudent.studentId), 1000);
+        }
+      } catch {
         setStatus("error");
-        setMessage("This card is already linked to your account");
+        setMessage("Could not reach the LunchBox server. Please check your connection.");
         if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      } else {
-        setStatus("success");
-        setMessage("NFC card detected! Student ID confirmed.");
-        if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setTimeout(() => onSuccess(randomId), 1000);
       }
     }, 2500);
 

@@ -13,12 +13,17 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { setBaseUrl } from "@workspace/api-client-react";
+
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { TransactionProvider } from "@/context/TransactionContext";
 import { VendorProvider } from "@/context/VendorContext";
 
 SplashScreen.preventAutoHideAsync();
+
+const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "";
+if (API_URL) setBaseUrl(API_URL);
 
 const queryClient = new QueryClient();
 

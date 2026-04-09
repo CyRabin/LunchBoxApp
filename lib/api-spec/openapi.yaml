@@ -10,6 +10,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: vendors
+    description: Vendor operations
+  - name: students
+    description: Student card operations
+  - name: nfc
+    description: NFC tap operations
 paths:
   /healthz:
     get:
@@ -24,6 +30,116 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /vendors:
+    get:
+      operationId: listVendors
+      tags: [vendors]
+      summary: List all vendors
+      responses:
+        "200":
+          description: List of vendors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vendor"
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all registered student cards
+      responses:
+        "200":
+          description: List of student cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentCard"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Register a new student NFC card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentRequest"
+      responses:
+        "201":
+          description: Student card created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentCard"
+        "409":
+          description: NFC token already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /students/nfc/{nfcToken}:
+    get:
+      operationId: getStudentByNfcToken
+      tags: [students]
+      summary: Look up a student card by NFC token
+      parameters:
+        - name: nfcToken
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Student card found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentCard"
+        "404":
+          description: Token not registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /nfc/tap:
+    post:
+      operationId: recordNfcTap
+      tags: [nfc]
+      summary: Simulate/record an NFC card tap at a vendor reader
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NfcTapRequest"
+      responses:
+        "200":
+          description: Tap accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NfcTapResult"
+        "404":
+          description: Token or vendor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Vendor reader offline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +150,126 @@ components:
       required:
         - status
 
+    MenuItem:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        available:
+          type: boolean
+      required:
+        - id
+        - name
+        - price
+        - category
+        - available
+
+    Vendor:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        location:
+          type: string
+        status:
+          type: string
+          enum: [online, offline]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MenuItem"
+      required:
+        - id
+        - name
+        - location
+        - status
+        - items
+
+    StudentCard:
+      type: object
+      properties:
+        id:
+          type: string
+        studentName:
+          type: string
+        grade:
+          type: string
+        studentId:
+          type: string
+        nfcToken:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - studentName
+        - grade
+        - studentId
+        - nfcToken
+        - createdAt
+
+    CreateStudentRequest:
+      type: object
+      properties:
+        studentName:
+          type: string
+        grade:
+          type: string
+        studentId:
+          type: string
+        nfcToken:
+          type: string
+      required:
+        - studentName
+        - grade
+        - studentId
+        - nfcToken
+
+    NfcTapRequest:
+      type: object
+      properties:
+        nfcToken:
+          type: string
+        vendorId:
+          type: string
+      required:
+        - nfcToken
+        - vendorId
+
+    NfcTapResult:
+      type: object
+      properties:
+        student:
+          $ref: "#/components/schemas/StudentCard"
+        vendor:
+          $ref: "#/components/schemas/Vendor"
+        availableItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/MenuItem"
+        timestamp:
+          type: string
+      required:
+        - student
+        - vendor
+        - availableItems
+        - timestamp
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message

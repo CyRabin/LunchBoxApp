@@ -1,26 +1,17 @@
 import { useState } from "react";
-import { getVendors, type Vendor, type MenuItem } from "@/store";
+import {
+  useListVendors,
+  useCreateStudent,
+  useRecordNfcTap,
+  type Vendor,
+  type MenuItem,
+  type StudentCard,
+  type NfcTapResult,
+} from "@workspace/api-client-react";
 
 type Tab = "ids" | "vendors";
 
-type GeneratedID = {
-  id: string;
-  studentName: string;
-  grade: string;
-  studentId: string;
-  nfcToken: string;
-  createdAt: string;
-};
-
 const GRADES = ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"];
-
-function groupByCategory(items: MenuItem[]) {
-  return items.reduce<Record<string, MenuItem[]>>((acc, item) => {
-    if (!acc[item.category]) acc[item.category] = [];
-    acc[item.category].push(item);
-    return acc;
-  }, {});
-}
 
 function generateToken() {
   return Array.from({ length: 8 }, () => Math.floor(Math.random() * 16).toString(16).toUpperCase()).join("");
@@ -30,8 +21,16 @@ function generateStudentNum() {
   return `STU-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 900) + 100)}`;
 }
 
+function groupByCategory(items: MenuItem[]) {
+  return items.reduce<Record<string, MenuItem[]>>((acc, item) => {
+    if (!acc[item.category]) acc[item.category] = [];
+    acc[item.category].push(item);
+    return acc;
+  }, {});
+}
+
 // ─── Student ID Card ──────────────────────────────────────────────────────────
-function StudentIDCard({ item }: { item: GeneratedID }) {
+function StudentIDCard({ item }: { item: StudentCard }) {
   return (
     <div className="bg-card border border-border rounded-xl overflow-hidden">
       <div className="flex items-center gap-3 p-4">
@@ -137,7 +136,6 @@ function VendorReaderCard({ vendor, selectedId, onSelect }: {
             </div>
           ))}
 
-          {/* Footer summary */}
           <div className="flex border-t border-border bg-muted/30">
             {[
               { label: "Total Items", value: vendor.items.length, color: "text-foreground" },
@@ -160,14 +158,28 @@ function VendorReaderCard({ vendor, selectedId, onSelect }: {
 function NfcTestForm({ vendors }: { vendors: Vendor[] }) {
   const [selectedVendorId, setSelectedVendorId] = useState(vendors[0]?.id ?? "");
   const [nfcInput, setNfcInput] = useState("");
-  const [lastResult, setLastResult] = useState<string | null>(null);
+  const [tapResult, setTapResult] = useState<NfcTapResult | null>(null);
+  const [tapError, setTapError] = useState<string | null>(null);
+
+  const tapMutation = useRecordNfcTap({
+    mutation: {
+      onSuccess(data) {
+        setTapResult(data);
+        setTapError(null);
+        setNfcInput("");
+      },
+      onError(err) {
+        setTapError(err.message ?? "Tap failed");
+        setTapResult(null);
+      },
+    },
+  });
 
   function handleTest() {
-    if (!nfcInput.trim()) return;
-    const vendor = vendors.find(v => v.id === selectedVendorId);
-    const availCount = vendor?.items.filter(i => i.available).length ?? 0;
-    setLastResult(`✓ Reader connected — ${vendor?.name} (${vendor?.location}) · Token: ${nfcInput} · ${availCount} items available`);
-    setNfcInput("");
+    if (!nfcInput.trim() || !selectedVendorId) return;
+    setTapResult(null);
+    setTapError(null);
+    tapMutation.mutate({ data: { nfcToken: nfcInput.trim(), vendorId: selectedVendorId } });
   }
 
   return (
@@ -209,25 +221,45 @@ function NfcTestForm({ vendors }: { vendors: Vendor[] }) {
             placeholder="e.g. A3F9C12B"
             value={nfcInput}
             onChange={e => setNfcInput(e.target.value.toUpperCase())}
+            onKeyDown={e => e.key === "Enter" && handleTest()}
             maxLength={8}
           />
           <button
             onClick={handleTest}
-            disabled={!nfcInput.trim()}
+            disabled={!nfcInput.trim() || tapMutation.isPending}
             className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 disabled:opacity-40 transition-opacity"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/>
-              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>
-            </svg>
+            {tapMutation.isPending ? (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="animate-spin">
+                <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+              </svg>
+            ) : (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>
+              </svg>
+            )}
             Test
           </button>
         </div>
       </div>
 
-      {lastResult && (
-        <div className="flex items-start gap-2 bg-success/10 border border-success/20 rounded-lg px-3 py-2.5 text-sm text-success font-medium">
-          {lastResult}
+      {tapResult && (
+        <div className="bg-success/10 border border-success/20 rounded-lg p-3 space-y-1.5">
+          <p className="text-sm font-semibold text-success">✓ Reader connected — tap accepted</p>
+          <p className="text-xs text-success/80">
+            Student: <span className="font-mono font-semibold">{tapResult.student.studentName}</span> ({tapResult.student.grade}) ·
+            Token: <span className="font-mono">{tapResult.student.nfcToken}</span>
+          </p>
+          <p className="text-xs text-success/80">
+            Vendor: {tapResult.vendor.name} · {tapResult.availableItems.length} items available
+          </p>
+        </div>
+      )}
+
+      {tapError && (
+        <div className="bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2.5 text-sm text-destructive font-medium">
+          ✗ {tapError}
         </div>
       )}
     </div>
@@ -239,21 +271,30 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>("ids");
   const [studentName, setStudentName] = useState("");
   const [grade, setGrade] = useState("Grade 1");
-  const [generatedIds, setGeneratedIds] = useState<GeneratedID[]>([]);
+  const [generatedIds, setGeneratedIds] = useState<StudentCard[]>([]);
   const [expandedVendor, setExpandedVendor] = useState<string | null>(null);
-  const vendors = getVendors();
+
+  const { data: vendors = [], isLoading: vendorsLoading } = useListVendors();
+
+  const createMutation = useCreateStudent({
+    mutation: {
+      onSuccess(card) {
+        setGeneratedIds(prev => [card, ...prev]);
+        setStudentName("");
+      },
+    },
+  });
 
   function generateId() {
     if (!studentName.trim()) return;
-    setGeneratedIds(prev => [{
-      id: Date.now().toString(),
-      studentName: studentName.trim(),
-      grade,
-      studentId: generateStudentNum(),
-      nfcToken: generateToken(),
-      createdAt: new Date().toISOString(),
-    }, ...prev]);
-    setStudentName("");
+    createMutation.mutate({
+      data: {
+        studentName: studentName.trim(),
+        grade,
+        studentId: generateStudentNum(),
+        nfcToken: generateToken(),
+      },
+    });
   }
 
   const onlineCount = vendors.filter(v => v.status === "online").length;
@@ -275,7 +316,7 @@ export default function AdminDashboard() {
           <div className="flex gap-4 text-right">
             <div>
               <p className="text-white/50 text-xs">Vendors online</p>
-              <p className="text-xl font-bold">{onlineCount}/{vendors.length}</p>
+              <p className="text-xl font-bold">{vendorsLoading ? "–" : `${onlineCount}/${vendors.length}`}</p>
             </div>
             <div>
               <p className="text-white/50 text-xs">IDs generated</p>
@@ -317,7 +358,7 @@ export default function AdminDashboard() {
               <div className="bg-card border border-border rounded-xl p-5 space-y-4">
                 <div>
                   <h2 className="font-semibold text-foreground mb-0.5">Generate Student ID</h2>
-                  <p className="text-sm text-muted-foreground">Create a new NFC-enabled student ID card</p>
+                  <p className="text-sm text-muted-foreground">Create and register a new NFC-enabled student ID card</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -349,22 +390,34 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
+                {createMutation.isError && (
+                  <div className="text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+                    {createMutation.error?.message ?? "Failed to create student card"}
+                  </div>
+                )}
+
                 <button
                   onClick={generateId}
-                  disabled={!studentName.trim()}
+                  disabled={!studentName.trim() || createMutation.isPending}
                   className="flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 disabled:opacity-40 transition-opacity"
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                  </svg>
-                  Generate ID Card
+                  {createMutation.isPending ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="animate-spin">
+                      <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                    </svg>
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                  )}
+                  {createMutation.isPending ? "Registering..." : "Generate & Register ID Card"}
                 </button>
               </div>
 
               {generatedIds.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="font-semibold text-foreground text-sm text-muted-foreground uppercase tracking-wide">
-                    Generated IDs ({generatedIds.length})
+                  <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
+                    Registered this session ({generatedIds.length})
                   </h3>
                   {generatedIds.map(item => <StudentIDCard key={item.id} item={item} />)}
                 </div>
@@ -375,8 +428,8 @@ export default function AdminDashboard() {
                   <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-3 opacity-40">
                     <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
                   </svg>
-                  <p className="text-sm">No student IDs generated yet</p>
-                  <p className="text-xs mt-1">Fill in the form above to create your first one</p>
+                  <p className="text-sm">No student IDs registered yet</p>
+                  <p className="text-xs mt-1">Fill in the form above to create and register your first card</p>
                 </div>
               )}
             </>
@@ -385,24 +438,29 @@ export default function AdminDashboard() {
           {/* ─── Vendor NFC Tab ─── */}
           {tab === "vendors" && (
             <>
-              <NfcTestForm vendors={vendors} />
-
-              <div>
-                <h3 className="font-semibold text-foreground mb-3">
-                  All Readers
-                  <span className="ml-2 text-sm font-normal text-muted-foreground">({vendors.length} registered)</span>
-                </h3>
-                <div className="space-y-3">
-                  {vendors.map(vendor => (
-                    <VendorReaderCard
-                      key={vendor.id}
-                      vendor={vendor}
-                      selectedId={expandedVendor}
-                      onSelect={setExpandedVendor}
-                    />
-                  ))}
-                </div>
-              </div>
+              {vendorsLoading ? (
+                <div className="text-center py-12 text-muted-foreground text-sm">Loading vendors from API...</div>
+              ) : (
+                <>
+                  <NfcTestForm vendors={vendors} />
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-3">
+                      All Readers
+                      <span className="ml-2 text-sm font-normal text-muted-foreground">({vendors.length} registered)</span>
+                    </h3>
+                    <div className="space-y-3">
+                      {vendors.map(vendor => (
+                        <VendorReaderCard
+                          key={vendor.id}
+                          vendor={vendor}
+                          selectedId={expandedVendor}
+                          onSelect={setExpandedVendor}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </>
           )}
         </div>

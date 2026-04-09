@@ -8,3 +8,59 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface MenuItem {
+  id: string;
+  name: string;
+  price: number;
+  category: string;
+  available: boolean;
+}
+
+export type VendorStatus = (typeof VendorStatus)[keyof typeof VendorStatus];
+
+export const VendorStatus = {
+  online: "online",
+  offline: "offline",
+} as const;
+
+export interface Vendor {
+  id: string;
+  name: string;
+  location: string;
+  status: VendorStatus;
+  items: MenuItem[];
+}
+
+export interface StudentCard {
+  id: string;
+  studentName: string;
+  grade: string;
+  studentId: string;
+  nfcToken: string;
+  createdAt: string;
+}
+
+export interface CreateStudentRequest {
+  studentName: string;
+  grade: string;
+  studentId: string;
+  nfcToken: string;
+}
+
+export interface NfcTapRequest {
+  nfcToken: string;
+  vendorId: string;
+}
+
+export interface NfcTapResult {
+  student: StudentCard;
+  vendor: Vendor;
+  availableItems: MenuItem[];
+  timestamp: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+  message: string;
+}
