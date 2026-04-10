@@ -1,8 +1,25 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "AikQ4HpfORf3QPIbX8pkm"
 uri = "file://artifacts/school-pay/assets/images/icon.png"
 type = "image"
 title = "school pay app icon"
+
+[[outputs]]
+id = "G2RiM3TlVO9IxU7r9B8b2"
+uri = "file://downloads/lunchbox-vendor-dashboard.tar.gz"
+type = "unspecified"
+title = "LunchBox Vendor Dashboard (Web)"
+
+[[outputs]]
+id = "vmmTuT-nGwBN42DQWIs72"
+uri = "file://downloads/lunchbox-admin-panel.tar.gz"
+type = "unspecified"
+title = "LunchBox Admin Panel (Web)"
+
+[[outputs]]
+id = "kAGIL4GHGmiuAIgQ_6pVC"
+uri = "file://downloads/lunchbox-parent-app.tar.gz"
+type = "unspecified"
+title = "LunchBox Parent App (Web)"
