@@ -10,16 +10,16 @@ title = "school pay app icon"
 id = "G2RiM3TlVO9IxU7r9B8b2"
 uri = "file://downloads/lunchbox-vendor-dashboard.tar.gz"
 type = "unspecified"
-title = "LunchBox Vendor Dashboard (Web)"
+title = "LunchBox Vendor Dashboard"
 
 [[outputs]]
 id = "vmmTuT-nGwBN42DQWIs72"
 uri = "file://downloads/lunchbox-admin-panel.tar.gz"
 type = "unspecified"
-title = "LunchBox Admin Panel (Web)"
+title = "LunchBox Admin Panel"
 
 [[outputs]]
 id = "kAGIL4GHGmiuAIgQ_6pVC"
 uri = "file://downloads/lunchbox-parent-app.tar.gz"
 type = "unspecified"
-title = "LunchBox Parent App (Web)"
+title = "LunchBox Parent App"
